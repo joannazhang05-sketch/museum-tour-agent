@@ -10,7 +10,48 @@ The agent is built on the Claude API with a hand-written tool loop. Claude choos
 
 ## Example
 
-> **TODO before posting:** paste the output of one real run here.
+A real run on the sample data with claude-haiku-5-5:
+  [1] collection_overview({}) -> { "works_on_display": 18, "as_of": "2026-12-21", "by_floor": { "1": 4, "2": 11, "3": 3 }, "galler...
+  [1] search_works({'hue': 'Blue', 'text': 'evening snow reading still life quiet', 'limit': 20}) -> { "total_matches": 5, "works": [ { "id": 9001, "title": "Harbor at Dusk", "artist": "Sample Artis...
+  [2] search_works({'hue': 'Blue', 'limit': 20}) -> { "total_matches": 11, "works": [ { "id": 9001, "title": "Harbor at Dusk", "artist": "Sample Arti...
+  [3] get_work({'work_id': 9002}) -> { "id": 9002, "title": "Woman Reading by a Window", "artist": "Sample Artist B", "dated": "1880",...
+  [3] get_work({'work_id': 9003}) -> { "id": 9003, "title": "Winter Field", "artist": "Sample Artist A", "dated": "1891", "year_from":...
+  [3] get_work({'work_id': 9001}) -> { "id": 9001, "title": "Harbor at Dusk", "artist": "Sample Artist A", "dated": "1872", "year_from...
+  [3] get_work({'work_id': 9008}) -> { "id": 9008, "title": "Moon over the River", "artist": "Sample Artist G", "dated": "1785", "year...
+  [3] get_work({'work_id': 9018}) -> { "id": 9018, "title": "Evening Bell", "artist": "Sample Artist G", "dated": "c. 1790", "year_fro...
+  [3] get_work({'work_id': 9017}) -> { "id": 9017, "title": "Study of Clouds", "artist": "Sample Artist E", "dated": "1822", "year_fro...
+  [4] submit_tour({'title': 'A Quiet Tour in Blue', 'intro': 'I read "quiet" as stillness: evening light, snow, a p...) -> { "status": "accepted", "minutes": 28 }
+
+A Quiet Tour in Blue  (about 28 minutes, 6 stops)
+
+I read "quiet" as stillness: evening light, snow, a person reading alone, water at rest. I filtered to works where blue is a main color, which gives six pieces that fit about 30 minutes.
+
+Floor 2, Gallery 2300: Impressionism
+  1. Harbor at Dusk, Sample Artist A, 1872
+     Harbor at Dusk (1872) shows a quiet harbor in the evening, with fishing boats at rest and the last light on the water. Blue is its dominant color.
+     https://example.org/sample/9001
+  2. Woman Reading by a Window, Sample Artist B, 1880
+     Woman Reading by a Window (1880) shows a woman reading alone in soft daylight from an open window. Blue, white and grey share the canvas.
+     https://example.org/sample/9002
+  3. Winter Field, Sample Artist A, 1891
+     Winter Field (1891) shows snow covering a bare field under a pale sky. White dominates, with blue in the sky and shadows.
+     https://example.org/sample/9003
+
+Floor 2, Gallery 2600: East Asian Art
+  4. Moon over the River, Sample Artist G, 1785
+     Moon over the River (1785) is a woodblock print of a full moon reflected in a still river beside a wooden bridge. Blue is its main color.
+     https://example.org/sample/9008
+  5. Evening Bell, Sample Artist G, c. 1790
+     Evening Bell (c. 1790) is a woodblock print in which travelers pause on a mountain path as a temple bell sounds at dusk.
+     https://example.org/sample/9018
+
+Floor 3, Gallery 3600: Works on Paper
+  6. Study of Clouds, Sample Artist E, 1822
+     Study of Clouds (1822) is a quick watercolor of clouds, made outdoors. It is on the third floor, so it works well as a calm final stop.
+     https://example.org/sample/9017
+
+Collection data: Sample data (invented), as of 2026-12-21.
+(4 turns, 10 tool calls, 1 submission(s))
 
 ## Why I built it this way
 
@@ -68,10 +109,7 @@ The 23 tests cover search, route timing, every tour check and the loop itself, u
 
 ## Limits
 
-- Mood fit is the model's judgment and is not checked.
-- Notes are instructed to use only the work's record, but that is not verified.
-- Color comes from the museum's image analysis, so a work counts as "blue" when blue covers at least 10% of its photo.
-- Walking times are rough constants: 4 minutes per work, 1 per gallery change, 3 per floor change.
+In the first real run, every code check passed on the first submission. Reading the notes by hand, I found one detail that wasn't in the work's record, which is why note accuracy is the first thing the tester agent will grade.
 
 ## Next
 
