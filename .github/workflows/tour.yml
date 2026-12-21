@@ -1,0 +1,53 @@
+name: Run a tour
+
+on:
+  workflow_dispatch:
+    inputs:
+      mood:
+        description: "Mood (quiet, dramatic, playful...)"
+        required: true
+        default: "quiet"
+      color:
+        description: "Color (optional)"
+        required: false
+        default: "blue"
+      period:
+        description: "Time period (optional, e.g. 1800s)"
+        required: false
+        default: ""
+      culture:
+        description: "Culture (optional, e.g. Japanese)"
+        required: false
+        default: ""
+      minutes:
+        description: "Minutes available"
+        required: true
+        default: "30"
+
+permissions:
+  contents: read
+
+jobs:
+  tour:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: museum-tour-agent
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - name: Run the tour agent on the sample collection
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          MOOD: ${{ inputs.mood }}
+          COLOR: ${{ inputs.color }}
+          PERIOD: ${{ inputs.period }}
+          CULTURE: ${{ inputs.culture }}
+          MINUTES: ${{ inputs.minutes }}
+        run: |
+          set -o pipefail
+          python agent.py --mood "$MOOD" --color "$COLOR" --period "$PERIOD" --culture "$CULTURE" --minutes "$MINUTES" --sample | tee tour.txt
+          { echo '```'; cat tour.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
